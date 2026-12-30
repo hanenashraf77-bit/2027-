@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نور نجومنا ✨</title>
+<style>
+*{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:Tahoma,Arial,sans-serif;color:#fff4dc;background:#080817;display:flex;justify-content:center;align-items:center;padding:14px}
+.app{width:min(100%,430px);min-height:min(850px,96vh);border-radius:28px;overflow:hidden;position:relative;background:linear-gradient(165deg,#0d1028 0%,#21143e 55%,#66345e 100%);box-shadow:0 18px 60px #0009;padding:28px 20px 30px;text-align:center}
+h1{font-size:clamp(32px,8vw,43px);font-weight:500;margin:4px 0 24px}.sub{font-size:17px;color:#e4d8ce}
+.screen{display:none}.screen.active{display:block}
+.moon{font-size:65px;margin:65px 0 20px;color:#ffce57;text-shadow:0 0 25px #ffce5780}
+input{width:85%;border:0;border-radius:30px;padding:14px 18px;text-align:center;font-size:17px;background:#fff;color:#292039;outline:none;margin:15px 0}
+button{border:0;border-radius:28px;background:#ffd064;color:#3c2440;font-size:17px;padding:12px 25px;margin:8px;cursor:pointer;font-weight:600}
+button:active{transform:scale(.97)}
+.stars{height:390px;max-height:48vh;position:relative;margin:8px auto 4px;width:100%;max-width:350px}
+.star{position:absolute;border:0;background:transparent;color:#77718f;font-size:37px;padding:0;margin:0;line-height:1;filter:drop-shadow(0 2px 4px #0005);transition:.25s}
+.star.on{color:#ffd05e;text-shadow:0 0 14px #ffd05e99;transform:scale(1.13)}
+.star:focus-visible{outline:2px solid white;border-radius:50%}
+.count{margin:0;color:#e8dfdc;font-size:17px}
+.message{min-height:65px;display:flex;align-items:center;justify-content:center;font-size:clamp(19px,5vw,24px);line-height:1.8;margin:10px 0 18px}
+.hint{font-size:15px;color:#e8d9e5;margin:0}
+.heart{font-size:180px;line-height:1.1;color:#ffd064;text-shadow:0 0 24px #ffcf5980;margin:30px 0 8px}
+.finalbig{font-size:clamp(27px,7vw,36px);line-height:1.7;margin:20px 0}
+.small{font-size:16px;color:#f3dce8}
+#toast{min-height:24px;color:#ffe3a0;font-size:14px}
+@media(max-height:700px){.app{min-height:95vh}.stars{height:300px}.heart{font-size:135px}.moon{margin:30px 0 10px}}
+</style>
+</head>
+<body>
+<main class="app">
+<section id="lock" class="screen active">
+<h1>مفاجأة ليكي ✨</h1>
+<div class="moon">🔐</div>
+<p class="sub">اكتبي الباسورد عشان تفتحي المفاجأة</p>
+<input id="password" type="password" placeholder="الباسورد" autocomplete="off">
+<br><button id="unlock">افتحي المفاجأة</button>
+<p id="lockError" class="small" aria-live="polite"></p>
+</section>
+<section id="welcome" class="screen">
+<h1>نور نجومنا</h1>
+<div class="moon">☾</div>
+<p class="sub">في حكاية صغيرة مستنياكي ✨</p>
+<input id="friend" maxlength="24" placeholder="اسم صاحبتك" autocomplete="off">
+<br><button id="start">ابدأ الآن</button>
+</section>
+<section id="game" class="screen">
+<h1>نور نجومنا</h1>
+<p class="count"><span id="count">0</span> من 10</p>
+<div class="stars" id="stars" aria-label="نجوم تفاعلية"></div>
+<div class="message" id="message">دوسي على أي نجمة</div>
+<p class="hint" id="hint">كل نجمة وراها كلمة ليكي 💛</p>
+<div id="toast"></div>
+</section>
+<section id="ending" class="screen">
+<h1>نور نجومنا</h1>
+<div class="heart">♥</div>
+<p class="sub">ولو الزمن رجع، هختارك تاني</p>
+<div class="finalbig">من بين كل النجوم،<br>اخترتك إنتِ ❤️</div>
+<p class="small">كل سنة وإحنا سوا يا <span id="finalName"></span> ✨</p>
+<button id="again">نبدأ من الأول</button>
+</section>
+</main>
+<script>
+const messages=[
+"أول مرة اتكلمنا، ماكنتش أعرف إنك هتبقى يومي كله",
+"ضحكتك بتصلّح أي يوم وحش",
+"عيشنا أحلى 3 سنين مع بعض ويارب العمر كله",
+"ربنا يخليكي ليا وتفضلي أقرب حد ليا",
+"خناقاتنا بتخلص، وإحنا لأ",
+"عايزه أعمل معاكي ذكريات أكتر",
+"كل سنة وإحنا جنب بعض",
+"دكتورتي وصاحبتي وأختي",
+"عمرنا ما هنبعد وعد مني ليكي",
+"ولو الزمن رجع بيا، هختارك تاني"
+]
+const positions=[[12,12],[34,9],[65,9],[84,15],[91,36],[73,62],[27,62],[8,36],[50,24],[50,84]];
+const lock=document.getElementById('lock'),welcome=document.getElementById('welcome'),game=document.getElementById('game'),ending=document.getElementById('ending');
+let opened=new Set(),name='صاحبتي';
+function show(el){[lock,welcome,game,ending].forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+document.getElementById('unlock').onclick=()=>{
+ const entered=document.getElementById('password').value.trim();
+ if(entered==='توتي ونوني'){document.getElementById('lockError').textContent='';show(welcome)}
+ else{document.getElementById('lockError').textContent='الباسورد مش صحيح، جربي تاني 💜'}
+};
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('unlock').click()});
+function draw(){
+ const area=document.getElementById('stars');area.innerHTML='';
+ positions.forEach(([x,y],i)=>{
+  const b=document.createElement('button');b.className='star'+(opened.has(i)?' on':'');b.textContent='★';
+  b.style.left=x+'%';b.style.top=y+'%';b.style.transform='translate(-50%,-50%)';
+  b.setAttribute('aria-label','النجمة '+(i+1));b.addEventListener('click',()=>openStar(i));area.appendChild(b);
+ });
+ document.getElementById('count').textContent=opened.size;
+}
+function openStar(i){
+ if(opened.has(i)) return;
+ opened.add(i);document.getElementById('message').textContent=messages[i];
+ document.getElementById('hint').textContent='نجمة جديدة نورت ✨';
+ draw();
+ if(opened.size===10){setTimeout(()=>{document.getElementById('finalName').textContent=name;show(ending)},700)}
+}
+document.getElementById('start').onclick=()=>{
+ const v=document.getElementById('friend').value.trim();name=v||'صاحبتي';
+ opened=new Set();document.getElementById('message').textContent='دوسي على أي نجمة';
+ document.getElementById('hint').textContent='كل نجمة وراها كلمة ليكي 💛';draw();show(game);
+};
+document.getElementById('again').onclick=()=>show(welcome);
+draw();
+</script>
+</body></html>
